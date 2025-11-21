@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>SMS Global - Allwin</title>
+<style>
+body { background:#111; color:#fff; font-family:Arial; text-align:center; padding:20px; }
+button { padding:15px; background:#00cc66; color:#000; border:none; border-radius:8px; font-size:20px; margin-top:20px; }
+#number { font-size:28px; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<h2>Número Global Disponível</h2>
+<div id="number">Carregando...</div>
+
+<button onclick="usarNumero()">Usar Número</button>
+
+<script>
+const repoOwner = "empresashopee871-blip";
+const repoName = "Allwin";
+const filePath = "numbers.json";
+const token = "SEU_TOKEN_AQUI";
+
+async function carregarNumero() {
+    let res = await fetch(`https://raw.githubusercontent.com/${repoOwner}/${repoName}/main/${filePath}`);
+    let lista = await res.json();
+    document.getElementById("number").innerHTML = lista.length ? lista[0] : "Sem números";
+}
+
+async function usarNumero() {
+    let res = await fetch(`https://raw.githubusercontent.com/${repoOwner}/${repoName}/main/${filePath}`);
+    let lista = await res.json();
+
+    if (!lista.length) {
+        alert("Acabaram os números!");
+        return;
+    }
+
+    let usado = lista.shift();
+
+    await fetch(`https://api.github.com/repos/${repoOwner}/${repoName}/contents/${filePath}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer ${token}"
+        },
+        body: JSON.stringify({
+            message: "Número usado",
+            content: btoa(JSON.stringify(lista, null, 2)),
+            sha: await pegarSHA()
+        })
+    });
+
+    alert("Número usado: " + usado);
+    carregarNumero();
+}
+
+async function pegarSHA() {
+    let res = await fetch(`https://api.github.com/repos/${repoOwner}/${repoName}/contents/${filePath}`);
+    let data = await res.json();
+    return data.sha;
+}
+
+carregarNumero();
+</script>
+
+</body>
+                                            </html>
